@@ -1,57 +1,60 @@
 ---
 slug: ja-jp/real-world-development/cli
 title: "GitHub Copilot CLI"
+description: "Copilot CLI のモード、カスタマイズ、MCP ツール、プルリクエストの自動化を学びながら、Tailspin Toys に 2 つの変更を加え、検証して公開します。"
 authors:
   - geektrainer
-lastUpdated: 2026-06-30
+lastUpdated: 2026-09-18
 ---
 
-**[GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli)** は、ターミナルで GitHub Copilot をエージェント型のコーディング アシスタントとして利用できるようにします。コードベースを探索し、コードを生成し、コマンドを実行し、外部ツールに接続できます。すべてコマンド ラインから行えるため、グラフィカル エディターに切り替えずに作業の流れを保てます。
+**[GitHub Copilot CLI][about-copilot-cli]** を使うと、エージェント型コーディング アシスタントとして GitHub Copilot をターミナルで利用できます。コードベースを調査し、コードを生成し、コマンドを実行し、外部ツールに接続できます。
 
-これらの演習では、Copilot CLI のインストールと認証から始め、カスタム命令でプロジェクトのコンテキストを与えたうえで、プラン モードを使って意図的に機能を実装します。続いて Playwright MCP サーバーを接続し、実際のブラウザーでその機能をテストします。その後、再利用可能な agent skill と custom agent で Copilot を拡張します。最後に、コンテキスト管理、モデル選択、共有に使う slash command を確認し、作成した内容を振り返ります。また、[GitHub Copilot CLI と Foundry を使う全 3 モジュールのオプション シリーズ][foundry]では、モデルを準備し、ホスト型エージェントを構築してデプロイし、サイトに統合できます。
+Tailspin Toys の一連の作業を通じて、プロジェクトの準備、星評価の追加、フィルタリング機能の計画と実装、指示とスキルの適用、Playwright MCP によるテスト、QA エージェントによるレビュー、変更のマージを行います。PR は星評価とフィルタリングの 2 つ作成します。
 
-## 演習
+## レッスン
 
-| 演習 | トピック | 説明 |
-|----------|-------|-------------|
-| [0. 前提条件][ex0] | セットアップ | リポジトリと codespace を作成する |
-| [1. Copilot CLI のインストール][ex1] | インストール | Copilot CLI をインストールして認証する |
-| [2. カスタム命令][ex2] | コンテキスト | 命令を追加し、Copilot CLI がどのように従うかを確認する |
-| [3. コード生成][ex3] | コード生成 | プラン モードを使って機能を生成する |
-| [4. Playwright MCP によるテスト][ex4] | 外部ツール | Playwright MCP サーバーを追加し、ブラウザーで機能をテストする |
-| [5. エージェント スキル][ex5] | スキル | 専門スキルで Copilot を強化する |
-| [6. カスタム エージェント][ex6] | エージェント | カスタム エージェントを確認して使用する |
-| [7. スラッシュ コマンド][ex7] | CLI 機能 | コンテキスト、モデル、共有、cloud agent への任意の委任を確認する |
-| [9. 振り返り][ex9] | まとめ | 重要な概念と次のステップを確認する |
-| [オプション: Foundry を組み込む][foundry] | ホスト型エージェント | モデルを準備し、カタログに基づいた Backer Concierge を構築してデプロイし、Web サイトに接続する |
+| レッスン | トピック | 説明 |
+| ------ | ----- | ----------- |
+| [0. 前提条件][ex0] | セットアップ | リポジトリと Codespace を作成します |
+| [1. Copilot CLI のインストール][ex1] | インストール | Copilot CLI をインストールして認証します |
+| [2. 星評価を追加する][ex2] | 最初の変更 | 評価を表示し、最初の PR をマージします |
+| [3. エージェント モード: Plan と Autopilot][ex3] | エージェント モード | 機能を計画、実装、レビューします |
+| [4. カスタム指示][ex4] | コンテキスト | 指示を更新して適用します |
+| [5. 品質チェック スキル][ex5] | チェック | スキルをカスタマイズして実行します |
+| [6. Playwright MCP による検証][ex6] | ブラウザー | MCP でフィルタリングを確認します |
+| [7. QA エージェント][ex7] | 要件とカバレッジ | 検証の証拠を集めます |
+| [8. 機能 PR の作成とマージ][ex8] | レビュー | 変更を確認して Agent Merge を使います |
+| [9. スラッシュ コマンド][ex9] | CLI | コマンドと任意の委任を試します |
+| [10. まとめと次のステップ][ex10] | まとめ | ワークフローと参考資料を確認します |
+| [任意: Foundry の導入][foundry] | ホスト型エージェント | エージェントをデプロイしてサイトに接続します |
 
 ## 前提条件
 
-このワークショップに参加する前に、次を準備してください。
-
 - [ ] **Copilot Student、Pro、Pro+、Business、Enterprise** のいずれかの有効なプランがある GitHub アカウント
-- [ ] ターミナル / コマンド ライン操作の基本的な知識
-- [ ] インストール済みで設定済みの Git
+- [ ] リポジトリと codespace を作成する権限
+- [ ] ターミナルの基本的な知識
 
 > [!TIP]
-> 有料プランがありませんか。認証済みの学生は [GitHub Education][callout-student-plan-education] を通じて GitHub Copilot を無料で利用できます。**Copilot Student** プランには、このワークショップで使用する agent、MCP、code review、Copilot CLI の機能が含まれているため、すべての harness を完了できます。
-
-[callout-student-plan-education]: https://github.com/education/students
+> 認証済みの学生は [GitHub Education][student-plan] を通じて GitHub Copilot を無料で利用できます。**Copilot Student** にはこのワークショップで使うエージェント、MCP、コードレビュー、Copilot CLI の機能が含まれます。
 
 > [!NOTE]
-> Copilot Business または Copilot Enterprise を使用している場合は、管理者が Copilot CLI を有効にしていることを確認してください。
+> Copilot Business または Enterprise では、管理者が Copilot CLI を有効にしていることを確認してください。
 
-## はじめる
+## はじめに
 
-**[演習 0: 前提条件から始める →][ex0]**
+**[前提条件から開始 →][ex0]**
 
+[about-copilot-cli]: https://docs.github.com/copilot/concepts/agents/about-copilot-cli
+[student-plan]: https://github.com/education/students
 [ex0]: 0-prerequisites/
 [ex1]: 1-install-copilot-cli/
-[ex2]: 2-custom-instructions/
-[ex3]: 3-generating-code/
-[ex4]: 4-mcp/
+[ex2]: 2-add-star-rating/
+[ex3]: 3-agent-modes/
+[ex4]: 4-custom-instructions/
 [ex5]: 5-agent-skills/
-[ex6]: 6-custom-agents/
-[ex7]: 7-slash-commands/
+[ex6]: 6-mcp-playwright/
+[ex7]: 7-qa-agent/
+[ex8]: 8-create-pull-request/
+[ex9]: 9-cli-power-tools/
+[ex10]: 10-review/
 [foundry]: 8-foundry-agent/
-[ex9]: 9-review/
